@@ -1,0 +1,32 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// The atomic unit of the life map, reframed as a quest RPG: a thing that
+// happens somewhere, at some time. It's either a "mission" (an objective on a
+// quest) or "loot" (a reward for / from a quest). Read-only — the map will
+// eventually pull these from an outside data source (n8n webhook).
+model Mission {
+  id          String   @id @default(cuid())
+  title       String
+  quest       String?
+  kind        String   @default("mission") // mission | loot
+  notes       String?
+  lat         Float
+  lng         Float
+  scheduledAt DateTime
+  durationMin Int      @default(60)
+  status      String   @default("todo") // todo | done | missed
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([scheduledAt])
+}
